@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="JadeBDISimulation" default="compile" basedir=".">
+    
+    <!-- Configuration des propriétés -->
+    <property name="src.dir" value="src"/>
+    <property name="build.dir" value="build"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="jade.jar" value="${lib.dir}/jade.jar"/>
+    
+    <!-- Initialisation -->
+    <target name="init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${lib.dir}"/>
+    </target>
+    
+    <!-- Téléchargement de JADE -->
+    <target name="download-jade" depends="init" unless="jade.exists">
+        <echo message="Téléchargement de JADE..."/>
+        <get src="https://jade.tilab.com/dl.php?file=JADE-all-4.5.0.zip" dest="${lib.dir}/jade.zip"/>
+        <unzip src="${lib.dir}/jade.zip" dest="${lib.dir}"/>
+        <move todir="${lib.dir}">
+            <fileset dir="${lib.dir}/JADE-all-4.5.0/lib">
+                <include name="*.jar"/>
+            </fileset>
+        </move>
+        <delete dir="${lib.dir}/JADE-all-4.5.0"/>
+        <delete file="${lib.dir}/jade.zip"/>
+    </target>
+    
+    <!-- Vérification de l'existence de JADE -->
+    <target name="check-jade">
+        <condition property="jade.exists">
+            <available file="${jade.jar}"/>
+        </condition>
+    </target>
+    
+    <!-- Compilation -->
+    <target name="compile" depends="check-jade,download-jade">
+        <javac srcdir="${src.dir}" destdir="${build.dir}" classpath="${jade.jar}" includeantruntime="false"/>
+    </target>
+    
+    <!-- Exécution -->
+    <target name="run" depends="compile">
+        <java classname="Main" classpath="${build.dir}:${jade.jar}" fork="true">
+            <jvmarg value="-Djava.awt.headless=false"/>
+        </java>
+    </target>
+    
+    <!-- Nettoyage -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+    </target>
+    
+    <!-- Nettoyage complet -->
+    <target name="clean-all" depends="clean">
+        <delete dir="${lib.dir}"/>
+    </target>
+    
+</project>
